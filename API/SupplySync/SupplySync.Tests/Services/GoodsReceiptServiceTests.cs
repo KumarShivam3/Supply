@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 13 — GoodsReceiptService
 //  Method tested: CreateGoodsReceiptAsync()
 // ============================================================
@@ -8,24 +8,26 @@ using System.Linq.Expressions;
 using System.Threading.Tasks;
 using AutoMapper;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.DTOs.GoodsReceipt;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class GoodsReceiptServiceTests
 {
-    private readonly Mock<IGoodsReceiptRepository> _grRepoMock;
-    private readonly Mock<IPurchaseOrderRepository> _poRepoMock;
-    private readonly Mock<IInventoryRepository> _inventoryRepoMock;
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly GoodsReceiptService _service;
+    private Mock<IGoodsReceiptRepository> _grRepoMock;
+    private Mock<IPurchaseOrderRepository> _poRepoMock;
+    private Mock<IInventoryRepository> _inventoryRepoMock;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<IMapper> _mapperMock;
+    private GoodsReceiptService _service;
 
-    public GoodsReceiptServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _grRepoMock = new Mock<IGoodsReceiptRepository>();
         _poRepoMock = new Mock<IPurchaseOrderRepository>();
@@ -41,7 +43,7 @@ public class GoodsReceiptServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateGoodsReceiptAsync_WhenPONotFound_ReturnsFailure()
     {
         // Arrange
@@ -55,12 +57,12 @@ public class GoodsReceiptServiceTests
             await _service.CreateGoodsReceiptAsync(dto, "user-wm-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Purchase Order not found.", message);
-        Assert.Null(data);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Purchase Order not found."));
+        Assert.That(data, Is.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateGoodsReceiptAsync_WhenPONotDelivered_ReturnsFailure()
     {
         // Arrange
@@ -75,11 +77,11 @@ public class GoodsReceiptServiceTests
             await _service.CreateGoodsReceiptAsync(dto, "user-wm-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Contains("Vendor has not marked", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Does.Contain("Vendor has not marked"));
     }
 
-    [Fact]
+    [Test]
     public async Task CreateGoodsReceiptAsync_WhenDuplicateGR_ReturnsFailure()
     {
         // Arrange
@@ -102,7 +104,7 @@ public class GoodsReceiptServiceTests
             await _service.CreateGoodsReceiptAsync(dto, "user-wm-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Contains("already exists", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Does.Contain("already exists"));
     }
 }

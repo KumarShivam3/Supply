@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 17 — PurchaseOrderService
 //  Method tested: CreatePOAsync()
 // ============================================================
@@ -7,24 +7,26 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.DTOs.PurchaseOrder;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class PurchaseOrderServiceTests
 {
-    private readonly Mock<IPurchaseOrderRepository> _poRepoMock;
-    private readonly Mock<IContractRepository> _contractRepoMock;
-    private readonly Mock<IVendorRepository> _vendorRepoMock;
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly PurchaseOrderService _service;
+    private Mock<IPurchaseOrderRepository> _poRepoMock;
+    private Mock<IContractRepository> _contractRepoMock;
+    private Mock<IVendorRepository> _vendorRepoMock;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<IMapper> _mapperMock;
+    private PurchaseOrderService _service;
 
-    public PurchaseOrderServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _poRepoMock = new Mock<IPurchaseOrderRepository>();
         _contractRepoMock = new Mock<IContractRepository>();
@@ -40,7 +42,7 @@ public class PurchaseOrderServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task CreatePOAsync_WhenContractNotFound_ReturnsFailure()
     {
         // Arrange
@@ -53,12 +55,12 @@ public class PurchaseOrderServiceTests
         var (success, message, data) = await _service.CreatePOAsync(dto, "user-po-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Contract not found.", message);
-        Assert.Null(data);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Contract not found."));
+        Assert.That(data, Is.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task CreatePOAsync_WhenContractNotActive_ReturnsFailure()
     {
         // Arrange
@@ -71,11 +73,11 @@ public class PurchaseOrderServiceTests
         var (success, message, _) = await _service.CreatePOAsync(dto, "user-po-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("An active contract is required to create a PO.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("An active contract is required to create a PO."));
     }
 
-    [Fact]
+    [Test]
     public async Task CreatePOAsync_WhenVendorNotFound_ReturnsFailure()
     {
         // Arrange
@@ -90,11 +92,11 @@ public class PurchaseOrderServiceTests
         var (success, message, _) = await _service.CreatePOAsync(dto, "user-po-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Vendor not found.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Vendor not found."));
     }
 
-    [Fact]
+    [Test]
     public async Task CreatePOAsync_WhenValid_CreatesPOAndNotifiesVendor()
     {
         // Arrange
@@ -129,9 +131,9 @@ public class PurchaseOrderServiceTests
         var (success, message, data) = await _service.CreatePOAsync(dto, "user-po-1");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal("Purchase Order created and sent to vendor.", message);
-        Assert.NotNull(data);
+        Assert.That(success, Is.True);
+        Assert.That(message, Is.EqualTo("Purchase Order created and sent to vendor."));
+        Assert.That(data, Is.Not.Null);
         _notificationRepoMock.Verify(
             r => r.AddAsync(It.Is<Notification>(n => n.Type == "POCreated")), Times.Once);
     }

@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 3 — ComplianceController
 //  Method tested: PerformCheck()
 // ============================================================
@@ -8,19 +8,21 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.Controllers;
 using SupplySync.API.DTOs.Compliance;
 using SupplySync.API.Interfaces;
-using Xunit;
 
 namespace SupplySync.Tests.Controllers;
 
+[TestFixture]
 public class ComplianceControllerTests
 {
-    private readonly Mock<IComplianceService> _serviceMock;
-    private readonly ComplianceController _controller;
+    private Mock<IComplianceService> _serviceMock;
+    private ComplianceController _controller;
 
-    public ComplianceControllerTests()
+    [SetUp]
+    public void SetUp()
     {
         _serviceMock = new Mock<IComplianceService>();
         _controller = new ComplianceController(_serviceMock.Object);
@@ -35,7 +37,7 @@ public class ComplianceControllerTests
         };
     }
 
-    [Fact]
+    [Test]
     public async Task PerformCheck_WhenSuccess_ReturnsOk()
     {
         // Arrange
@@ -64,11 +66,12 @@ public class ComplianceControllerTests
         var result = await _controller.PerformCheck(dto);
 
         // Assert
-        var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.NotNull(ok.Value);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var ok = (OkObjectResult)result;
+        Assert.That(ok.Value, Is.Not.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task PerformCheck_WhenInvalidStatus_ReturnsBadRequest()
     {
         // Arrange
@@ -87,6 +90,6 @@ public class ComplianceControllerTests
         var result = await _controller.PerformCheck(dto);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 }

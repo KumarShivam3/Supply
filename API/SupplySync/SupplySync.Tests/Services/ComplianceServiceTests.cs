@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 11 — ComplianceService
 //  Method tested: PerformCheckAsync()
 // ============================================================
@@ -8,23 +8,25 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.DTOs.Compliance;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class ComplianceServiceTests
 {
-    private readonly Mock<IComplianceRepository> _complianceRepoMock;
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly ComplianceService _service;
+    private Mock<IComplianceRepository> _complianceRepoMock;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<UserManager<ApplicationUser>> _userManagerMock;
+    private Mock<IMapper> _mapperMock;
+    private ComplianceService _service;
 
-    public ComplianceServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _complianceRepoMock = new Mock<IComplianceRepository>();
         _notificationRepoMock = new Mock<IGenericRepository<Notification>>();
@@ -42,7 +44,7 @@ public class ComplianceServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task PerformCheckAsync_WithInvalidStatus_ReturnsFailure()
     {
         // Arrange
@@ -58,12 +60,12 @@ public class ComplianceServiceTests
             await _service.PerformCheckAsync(dto, "user-co-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Invalid status. Use Pass or Fail.", message);
-        Assert.Null(data);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Invalid status. Use Pass or Fail."));
+        Assert.That(data, Is.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task PerformCheckAsync_WithPassStatus_SavesAndReturnsSuccess()
     {
         // Arrange
@@ -99,13 +101,13 @@ public class ComplianceServiceTests
             await _service.PerformCheckAsync(dto, "user-co-1");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal("Compliance check recorded.", message);
-        Assert.NotNull(data);
-        Assert.Equal("Pass", data!.Status);
+        Assert.That(success, Is.True);
+        Assert.That(message, Is.EqualTo("Compliance check recorded."));
+        Assert.That(data, Is.Not.Null);
+        Assert.That(data!.Status, Is.EqualTo("Pass"));
     }
 
-    [Fact]
+    [Test]
     public async Task PerformCheckAsync_WithFailStatus_NotifiesAdminAndProcurement()
     {
         // Arrange
@@ -141,7 +143,7 @@ public class ComplianceServiceTests
         var (success, _, _) = await _service.PerformCheckAsync(dto, "user-co-1");
 
         // Assert
-        Assert.True(success);
+        Assert.That(success, Is.True);
         // 2 notifications — one for Admin, one for ProcurementOfficer
         _notificationRepoMock.Verify(
             r => r.AddAsync(It.IsAny<Notification>()), Times.Exactly(2));

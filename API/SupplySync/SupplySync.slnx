@@ -1,4 +1,4 @@
 <Solution>
+  <Project Path="SupplySync.Tests/SupplySync.Tests.csproj" Id="d84aba32-11ad-4b96-9220-3447a158aeca" />
   <Project Path="SupplySync/SupplySync.API.csproj" />
-  <Project Path="SupplySyncTest/SupplySync.Tests.csproj" Id="fcd7b2fc-3570-4d6c-870a-ab62440cd900" />
 </Solution>

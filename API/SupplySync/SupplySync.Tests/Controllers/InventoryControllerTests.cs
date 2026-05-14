@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 6 — InventoryController
 //  Method tested: IssueItem()
 // ============================================================
@@ -9,19 +9,21 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.Controllers;
 using SupplySync.API.DTOs.Inventory;
 using SupplySync.API.Interfaces;
-using Xunit;
 
 namespace SupplySync.Tests.Controllers;
 
+[TestFixture]
 public class InventoryControllerTests
 {
-    private readonly Mock<IInventoryService> _serviceMock;
-    private readonly InventoryController _controller;
+    private Mock<IInventoryService> _serviceMock;
+    private InventoryController _controller;
 
-    public InventoryControllerTests()
+    [SetUp]
+    public void SetUp()
     {
         _serviceMock = new Mock<IInventoryService>();
         _controller = new InventoryController(_serviceMock.Object);
@@ -35,7 +37,7 @@ public class InventoryControllerTests
         };
     }
 
-    [Fact]
+    [Test]
     public async Task IssueItem_WhenSufficientStock_ReturnsOk()
     {
         // Arrange
@@ -56,11 +58,12 @@ public class InventoryControllerTests
         var result = await _controller.IssueItem(dto);
 
         // Assert
-        var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.NotNull(ok.Value);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var ok = (OkObjectResult)result;
+        Assert.That(ok.Value, Is.Not.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task IssueItem_WhenInsufficientStock_ReturnsBadRequest()
     {
         // Arrange
@@ -78,10 +81,10 @@ public class InventoryControllerTests
         var result = await _controller.IssueItem(dto);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 
-    [Fact]
+    [Test]
     public async Task IssueItem_WhenItemNotFound_ReturnsBadRequest()
     {
         // Arrange
@@ -95,6 +98,6 @@ public class InventoryControllerTests
         var result = await _controller.IssueItem(dto);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 }

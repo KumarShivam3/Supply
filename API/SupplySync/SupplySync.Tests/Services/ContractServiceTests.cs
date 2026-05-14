@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 12 — ContractService
 //  Method tested: CreateContractAsync()
 // ============================================================
@@ -6,23 +6,25 @@
 using System.Threading.Tasks;
 using AutoMapper;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.DTOs.Contract;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class ContractServiceTests
 {
-    private readonly Mock<IContractRepository> _contractRepoMock;
-    private readonly Mock<IVendorRepository> _vendorRepoMock;
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly ContractService _service;
+    private Mock<IContractRepository> _contractRepoMock;
+    private Mock<IVendorRepository> _vendorRepoMock;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<IMapper> _mapperMock;
+    private ContractService _service;
 
-    public ContractServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _contractRepoMock = new Mock<IContractRepository>();
         _vendorRepoMock = new Mock<IVendorRepository>();
@@ -36,7 +38,7 @@ public class ContractServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateContractAsync_WhenVendorNotFound_ReturnsFailure()
     {
         // Arrange
@@ -50,12 +52,12 @@ public class ContractServiceTests
             await _service.CreateContractAsync(dto, "user-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Vendor not found.", message);
-        Assert.Null(data);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Vendor not found."));
+        Assert.That(data, Is.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task CreateContractAsync_WhenVendorNotApproved_ReturnsFailure()
     {
         // Arrange
@@ -70,12 +72,12 @@ public class ContractServiceTests
             await _service.CreateContractAsync(dto, "user-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal(
-            "Vendor must be approved before creating a contract.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo(
+            "Vendor must be approved before creating a contract."));
     }
 
-    [Fact]
+    [Test]
     public async Task CreateContractAsync_WhenVendorApproved_CreatesAndNotifies()
     {
         // Arrange
@@ -133,9 +135,9 @@ public class ContractServiceTests
             await _service.CreateContractAsync(dto, "user-1");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal("Contract created successfully.", message);
-        Assert.NotNull(data);
+        Assert.That(success, Is.True);
+        Assert.That(message, Is.EqualTo("Contract created successfully."));
+        Assert.That(data, Is.Not.Null);
 
         _notificationRepoMock.Verify(
             r => r.AddAsync(It.IsAny<Notification>()), Times.Once);

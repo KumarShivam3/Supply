@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 19 — ReportsController
 //  Method tested: ProcurementSpending()
 // ============================================================
@@ -15,19 +15,21 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using NUnit.Framework;
 using SupplySync.API.Controllers;
 using SupplySync.API.Data;
 using SupplySync.API.Models;
-using Xunit;
 
 namespace SupplySync.Tests.Controllers;
 
-public class ReportsControllerTests : IDisposable
+[TestFixture]
+public class ReportsControllerTests
 {
-    private readonly AppDbContext _context;
-    private readonly ReportsController _controller;
+    private AppDbContext _context;
+    private ReportsController _controller;
 
-    public ReportsControllerTests()
+    [SetUp]
+    public void SetUp()
     {
         var options = new DbContextOptionsBuilder<AppDbContext>()
             .UseInMemoryDatabase(databaseName: Guid.NewGuid().ToString())
@@ -36,6 +38,9 @@ public class ReportsControllerTests : IDisposable
         _context = new AppDbContext(options);
         _controller = new ReportsController(_context);
     }
+
+    [TearDown]
+    public void TearDown() => _context.Dispose();
 
     // ── helpers ──────────────────────────────────────────────
 
@@ -71,7 +76,7 @@ public class ReportsControllerTests : IDisposable
 
     // ─────────────────────────────────────────────────────────
 
-    [Fact]
+    [Test]
     public async Task ProcurementSpending_ReturnsOnlyApprovedInvoices()
     {
         // Arrange
@@ -131,8 +136,9 @@ public class ReportsControllerTests : IDisposable
         var result = await _controller.ProcurementSpending();
 
         // Assert
-        var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.NotNull(ok.Value);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var ok = (OkObjectResult)result;
+        Assert.That(ok.Value, Is.Not.Null);
 
         // Use reflection to inspect anonymous type
         var value = ok.Value!;
@@ -140,11 +146,11 @@ public class ReportsControllerTests : IDisposable
         var records = (System.Collections.IList)value
             .GetType().GetProperty("records")!.GetValue(value)!;
 
-        Assert.Equal(5000m, total);   // only approved
-        Assert.Single(records);
+        Assert.That(total, Is.EqualTo(5000m));   // only approved
+        Assert.That(records, Has.Count.EqualTo(1));
     }
 
-    [Fact]
+    [Test]
     public async Task ProcurementSpending_WhenNoApprovedInvoices_ReturnsTotalZero()
     {
         // Arrange — no invoices seeded
@@ -153,12 +159,11 @@ public class ReportsControllerTests : IDisposable
         var result = await _controller.ProcurementSpending();
 
         // Assert
-        var ok = Assert.IsType<OkObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var ok = (OkObjectResult)result;
         var value = ok.Value!;
         var total = (decimal)value.GetType().GetProperty("total")!.GetValue(value)!;
 
-        Assert.Equal(0m, total);
+        Assert.That(total, Is.EqualTo(0m));
     }
-
-    public void Dispose() => _context.Dispose();
 }

@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 7 — InvoiceController
 //  Method tested: Review()
 // ============================================================
@@ -8,19 +8,21 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.Controllers;
 using SupplySync.API.DTOs.Invoice;
 using SupplySync.API.Interfaces;
-using Xunit;
 
 namespace SupplySync.Tests.Controllers;
 
+[TestFixture]
 public class InvoiceControllerTests
 {
-    private readonly Mock<IInvoiceService> _serviceMock;
-    private readonly InvoiceController _controller;
+    private Mock<IInvoiceService> _serviceMock;
+    private InvoiceController _controller;
 
-    public InvoiceControllerTests()
+    [SetUp]
+    public void SetUp()
     {
         _serviceMock = new Mock<IInvoiceService>();
         _controller = new InvoiceController(_serviceMock.Object);
@@ -34,7 +36,7 @@ public class InvoiceControllerTests
         };
     }
 
-    [Fact]
+    [Test]
     public async Task Review_WhenApproved_ReturnsOk()
     {
         // Arrange
@@ -48,11 +50,12 @@ public class InvoiceControllerTests
         var result = await _controller.Review(1, dto);
 
         // Assert
-        var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.NotNull(ok.Value);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var ok = (OkObjectResult)result;
+        Assert.That(ok.Value, Is.Not.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task Review_WhenRejected_ReturnsOk()
     {
         // Arrange
@@ -70,10 +73,10 @@ public class InvoiceControllerTests
         var result = await _controller.Review(1, dto);
 
         // Assert
-        Assert.IsType<OkObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
     }
 
-    [Fact]
+    [Test]
     public async Task Review_WhenGRRejected_ReturnsBadRequest()
     {
         // Arrange
@@ -88,6 +91,6 @@ public class InvoiceControllerTests
         var result = await _controller.Review(1, dto);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 }

@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 16 — NotificationService
 //  Method tested: MarkAsReadAsync()
 // ============================================================
@@ -6,20 +6,22 @@
 using System.Threading.Tasks;
 using AutoMapper;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class NotificationServiceTests
 {
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly NotificationService _service;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<IMapper> _mapperMock;
+    private NotificationService _service;
 
-    public NotificationServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _notificationRepoMock = new Mock<IGenericRepository<Notification>>();
         _mapperMock = new Mock<IMapper>();
@@ -29,7 +31,7 @@ public class NotificationServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task MarkAsReadAsync_WhenNotificationNotFound_ReturnsFailure()
     {
         // Arrange
@@ -40,11 +42,11 @@ public class NotificationServiceTests
         var (success, message) = await _service.MarkAsReadAsync(99, "user-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Notification not found.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Notification not found."));
     }
 
-    [Fact]
+    [Test]
     public async Task MarkAsReadAsync_WhenWrongUser_ReturnsUnauthorized()
     {
         // Arrange
@@ -62,11 +64,11 @@ public class NotificationServiceTests
         var (success, message) = await _service.MarkAsReadAsync(5, "user-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Unauthorized.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Unauthorized."));
     }
 
-    [Fact]
+    [Test]
     public async Task MarkAsReadAsync_WhenValidUser_MarksAndSaves()
     {
         // Arrange
@@ -86,9 +88,9 @@ public class NotificationServiceTests
         var (success, message) = await _service.MarkAsReadAsync(5, "user-1");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal("Notification marked as read.", message);
-        Assert.True(notification.IsRead);
+        Assert.That(success, Is.True);
+        Assert.That(message, Is.EqualTo("Notification marked as read."));
+        Assert.That(notification.IsRead, Is.True);
 
         _notificationRepoMock.Verify(
             r => r.Update(It.Is<Notification>(n => n.IsRead)), Times.Once);

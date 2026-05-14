@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 8 — NotificationController
 //  Method tested: MarkAsRead()
 // ============================================================
@@ -8,18 +8,20 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.Controllers;
 using SupplySync.API.Interfaces;
-using Xunit;
 
 namespace SupplySync.Tests.Controllers;
 
+[TestFixture]
 public class NotificationControllerTests
 {
-    private readonly Mock<INotificationService> _serviceMock;
-    private readonly NotificationController _controller;
+    private Mock<INotificationService> _serviceMock;
+    private NotificationController _controller;
 
-    public NotificationControllerTests()
+    [SetUp]
+    public void SetUp()
     {
         _serviceMock = new Mock<INotificationService>();
         _controller = new NotificationController(_serviceMock.Object);
@@ -33,7 +35,7 @@ public class NotificationControllerTests
         };
     }
 
-    [Fact]
+    [Test]
     public async Task MarkAsRead_WhenNotificationBelongsToUser_ReturnsOk()
     {
         // Arrange
@@ -45,11 +47,12 @@ public class NotificationControllerTests
         var result = await _controller.MarkAsRead(5);
 
         // Assert
-        var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.NotNull(ok.Value);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var ok = (OkObjectResult)result;
+        Assert.That(ok.Value, Is.Not.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task MarkAsRead_WhenNotificationNotFound_ReturnsBadRequest()
     {
         // Arrange
@@ -61,10 +64,10 @@ public class NotificationControllerTests
         var result = await _controller.MarkAsRead(999);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 
-    [Fact]
+    [Test]
     public async Task MarkAsRead_WhenUnauthorizedUser_ReturnsBadRequest()
     {
         // Arrange
@@ -76,6 +79,6 @@ public class NotificationControllerTests
         var result = await _controller.MarkAsRead(5);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 }

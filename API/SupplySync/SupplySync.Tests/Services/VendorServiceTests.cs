@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 18 — VendorService
 //  Method tested: UpdateVendorStatusAsync()
 // ============================================================
@@ -8,23 +8,25 @@ using System.Threading.Tasks;
 using AutoMapper;
 using Microsoft.AspNetCore.Identity;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.DTOs.Vendor;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class VendorServiceTests
 {
-    private readonly Mock<IVendorRepository> _vendorRepoMock;
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<UserManager<ApplicationUser>> _userManagerMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly VendorService _service;
+    private Mock<IVendorRepository> _vendorRepoMock;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<UserManager<ApplicationUser>> _userManagerMock;
+    private Mock<IMapper> _mapperMock;
+    private VendorService _service;
 
-    public VendorServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _vendorRepoMock = new Mock<IVendorRepository>();
         _notificationRepoMock = new Mock<IGenericRepository<Notification>>();
@@ -41,7 +43,7 @@ public class VendorServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateVendorStatusAsync_WhenVendorNotFound_ReturnsFailure()
     {
         // Arrange
@@ -55,11 +57,11 @@ public class VendorServiceTests
             await _service.UpdateVendorStatusAsync(99, dto, "user-po-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Vendor not found.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Vendor not found."));
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateVendorStatusAsync_WhenInvalidStatus_ReturnsFailure()
     {
         // Arrange
@@ -74,11 +76,11 @@ public class VendorServiceTests
             await _service.UpdateVendorStatusAsync(1, dto, "user-po-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Invalid status value.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Invalid status value."));
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateVendorStatusAsync_WhenApproved_UpdatesAndNotifies()
     {
         // Arrange
@@ -103,16 +105,16 @@ public class VendorServiceTests
             await _service.UpdateVendorStatusAsync(1, dto, "user-po-1");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal("Vendor status updated to Approved.", message);
-        Assert.Equal(VendorStatus.Approved, vendor.Status);
+        Assert.That(success, Is.True);
+        Assert.That(message, Is.EqualTo("Vendor status updated to Approved."));
+        Assert.That(vendor.Status, Is.EqualTo(VendorStatus.Approved));
 
         _notificationRepoMock.Verify(
             r => r.AddAsync(It.Is<Notification>(n => n.Type == "VendorStatusUpdate")),
             Times.Once);
     }
 
-    [Fact]
+    [Test]
     public async Task UpdateVendorStatusAsync_WhenRejected_SetsRejectionReason()
     {
         // Arrange
@@ -140,8 +142,8 @@ public class VendorServiceTests
             await _service.UpdateVendorStatusAsync(1, dto, "user-po-1");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal(VendorStatus.Rejected, vendor.Status);
-        Assert.Equal("Invalid tax number", vendor.RejectionReason);
+        Assert.That(success, Is.True);
+        Assert.That(vendor.Status, Is.EqualTo(VendorStatus.Rejected));
+        Assert.That(vendor.RejectionReason, Is.EqualTo("Invalid tax number"));
     }
 }

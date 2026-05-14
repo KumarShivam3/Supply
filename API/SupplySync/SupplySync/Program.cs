@@ -16,12 +16,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(opt =>
     opt.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-
-
-
-
-
-
+// Repositories
 builder.Services.AddScoped<IVendorRepository, VendorRepository>();
 builder.Services.AddScoped<IContractRepository, ContractRepository>();
 builder.Services.AddScoped<IPurchaseOrderRepository, PurchaseOrderRepository>();
@@ -34,8 +29,9 @@ builder.Services.AddScoped<IComplianceRepository, ComplianceRepository>();
 builder.Services.AddScoped<IGenericRepository<Payment>, GenericRepository<Payment>>();
 builder.Services.AddScoped<IGenericRepository<Notification>, GenericRepository<Notification>>();
 
-
-
+// Services
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
 builder.Services.AddScoped<IVendorService, VendorService>();
 builder.Services.AddScoped<IContractService, ContractService>();
 builder.Services.AddScoped<IPurchaseOrderService, PurchaseOrderService>();
@@ -44,15 +40,6 @@ builder.Services.AddScoped<IInventoryService, InventoryService>();
 builder.Services.AddScoped<IInvoiceService, InvoiceService>();
 builder.Services.AddScoped<IComplianceService, ComplianceService>();
 builder.Services.AddScoped<INotificationService, NotificationService>();
-
-
-
-
-
-
-
-
-
 
 // Identity
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(opt =>

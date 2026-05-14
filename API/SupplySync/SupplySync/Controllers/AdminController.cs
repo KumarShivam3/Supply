@@ -1,8 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using SupplySync.API.Models;
+using SupplySync.API.Interfaces;
 
 namespace SupplySync.API.Controllers;
 
@@ -11,77 +9,42 @@ namespace SupplySync.API.Controllers;
 [Authorize(Roles = "Admin")]
 public class AdminController : ControllerBase
 {
-    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IAdminService _adminService;
 
-    public AdminController(UserManager<ApplicationUser> userManager)
+    public AdminController(IAdminService adminService)
     {
-        _userManager = userManager;
+        _adminService = adminService;
     }
 
     [HttpGet("users")]
     public async Task<IActionResult> GetAllUsers()
     {
-        var users = await _userManager.Users.ToListAsync();
-        var result = new List<object>();
-
-        foreach (var user in users)
-        {
-            var roles = await _userManager.GetRolesAsync(user);
-            result.Add(new
-            {
-                user.Id,
-                user.FullName,
-                user.Email,
-                user.IsActive,
-                user.CreatedAt,
-                Roles = roles
-            });
-        }
-
+        var result = await _adminService.GetAllUsersAsync();
         return Ok(result);
     }
 
     [HttpPut("users/{id}/toggle-active")]
     public async Task<IActionResult> ToggleActive(string id)
     {
-        var user = await _userManager.FindByIdAsync(id);
-        if (user == null) return NotFound();
-
-        user.IsActive = !user.IsActive;
-        await _userManager.UpdateAsync(user);
-
-        return Ok(new
-        {
-            message = $"User {(user.IsActive ? "activated" : "deactivated")} successfully.",
-            isActive = user.IsActive
-        });
+        var (found, message, isActive) = await _adminService.ToggleActiveAsync(id);
+        if (!found) return NotFound();
+        return Ok(new { message, isActive });
     }
 
     [HttpPut("users/{id}/reset-password")]
     public async Task<IActionResult> ResetPassword(string id, [FromBody] string newPassword)
     {
-        var user = await _userManager.FindByIdAsync(id);
-        if (user == null) return NotFound();
-
-        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
-        var result = await _userManager.ResetPasswordAsync(user, token, newPassword);
-
-        if (!result.Succeeded)
-            return BadRequest(result.Errors);
-
-        return Ok(new { message = "Password reset successfully." });
+        var (found, success, message, errors) = await _adminService.ResetPasswordAsync(id, newPassword);
+        if (!found) return NotFound();
+        if (!success) return BadRequest(errors);
+        return Ok(new { message });
     }
 
     [HttpPut("users/{id}/change-role")]
     public async Task<IActionResult> ChangeRole(string id, [FromBody] string newRole)
     {
-        var user = await _userManager.FindByIdAsync(id);
-        if (user == null) return NotFound();
-
-        var currentRoles = await _userManager.GetRolesAsync(user);
-        await _userManager.RemoveFromRolesAsync(user, currentRoles);
-        await _userManager.AddToRoleAsync(user, newRole);
-
-        return Ok(new { message = $"Role changed to {newRole} successfully." });
+        var (found, message) = await _adminService.ChangeRoleAsync(id, newRole);
+        if (!found) return NotFound();
+        return Ok(new { message });
     }
 }

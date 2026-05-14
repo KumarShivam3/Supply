@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 15 — InvoiceService
 //  Method tested: ReviewInvoiceAsync()
 // ============================================================
@@ -6,26 +6,28 @@
 using System.Threading.Tasks;
 using AutoMapper;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.DTOs.Invoice;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class InvoiceServiceTests
 {
-    private readonly Mock<IInvoiceRepository> _invoiceRepoMock;
-    private readonly Mock<IGenericRepository<Payment>> _paymentRepoMock;
-    private readonly Mock<IVendorRepository> _vendorRepoMock;
-    private readonly Mock<IPurchaseOrderRepository> _poRepoMock;
-    private readonly Mock<IGoodsReceiptRepository> _grRepoMock;
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly InvoiceService _service;
+    private Mock<IInvoiceRepository> _invoiceRepoMock;
+    private Mock<IGenericRepository<Payment>> _paymentRepoMock;
+    private Mock<IVendorRepository> _vendorRepoMock;
+    private Mock<IPurchaseOrderRepository> _poRepoMock;
+    private Mock<IGoodsReceiptRepository> _grRepoMock;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<IMapper> _mapperMock;
+    private InvoiceService _service;
 
-    public InvoiceServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _invoiceRepoMock = new Mock<IInvoiceRepository>();
         _paymentRepoMock = new Mock<IGenericRepository<Payment>>();
@@ -45,7 +47,7 @@ public class InvoiceServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task ReviewInvoiceAsync_WhenInvoiceNotFound_ReturnsFailure()
     {
         // Arrange
@@ -57,11 +59,11 @@ public class InvoiceServiceTests
             await _service.ReviewInvoiceAsync(99, new InvoiceReviewDto(), "user-fo");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Invoice not found.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Invoice not found."));
     }
 
-    [Fact]
+    [Test]
     public async Task ReviewInvoiceAsync_WhenNotSubmitted_ReturnsFailure()
     {
         // Arrange
@@ -75,11 +77,11 @@ public class InvoiceServiceTests
             await _service.ReviewInvoiceAsync(1, new InvoiceReviewDto(), "user-fo");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Only submitted invoices can be reviewed.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Only submitted invoices can be reviewed."));
     }
 
-    [Fact]
+    [Test]
     public async Task ReviewInvoiceAsync_WhenGRRejected_ReturnsFailure()
     {
         // Arrange
@@ -103,11 +105,11 @@ public class InvoiceServiceTests
             await _service.ReviewInvoiceAsync(1, dto, "user-fo");
 
         // Assert
-        Assert.False(success);
-        Assert.Contains("rejected the delivery", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Does.Contain("rejected the delivery"));
     }
 
-    [Fact]
+    [Test]
     public async Task ReviewInvoiceAsync_WhenGRAccepted_ApprovesAndNotifiesVendor()
     {
         // Arrange
@@ -136,8 +138,8 @@ public class InvoiceServiceTests
             await _service.ReviewInvoiceAsync(1, dto, "user-fo");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal(InvoiceStatus.Approved, invoice.Status);
+        Assert.That(success, Is.True);
+        Assert.That(invoice.Status, Is.EqualTo(InvoiceStatus.Approved));
         _notificationRepoMock.Verify(
             r => r.AddAsync(It.Is<Notification>(n => n.Type == "InvoiceReviewed")),
             Times.Once);

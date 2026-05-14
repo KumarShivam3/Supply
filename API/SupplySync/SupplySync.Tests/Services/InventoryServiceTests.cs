@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 14 — InventoryService
 //  Method tested: IssueItemAsync()
 // ============================================================
@@ -7,23 +7,25 @@ using System;
 using System.Threading.Tasks;
 using AutoMapper;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.DTOs.Inventory;
 using SupplySync.API.Interfaces;
 using SupplySync.API.Models;
 using SupplySync.API.Services;
-using Xunit;
 
 namespace SupplySync.Tests.Services;
 
+[TestFixture]
 public class InventoryServiceTests
 {
-    private readonly Mock<IInventoryRepository> _inventoryRepoMock;
-    private readonly Mock<IGenericRepository<ItemIssue>> _issueRepoMock;
-    private readonly Mock<IGenericRepository<Notification>> _notificationRepoMock;
-    private readonly Mock<IMapper> _mapperMock;
-    private readonly InventoryService _service;
+    private Mock<IInventoryRepository> _inventoryRepoMock;
+    private Mock<IGenericRepository<ItemIssue>> _issueRepoMock;
+    private Mock<IGenericRepository<Notification>> _notificationRepoMock;
+    private Mock<IMapper> _mapperMock;
+    private InventoryService _service;
 
-    public InventoryServiceTests()
+    [SetUp]
+    public void SetUp()
     {
         _inventoryRepoMock = new Mock<IInventoryRepository>();
         _issueRepoMock = new Mock<IGenericRepository<ItemIssue>>();
@@ -37,7 +39,7 @@ public class InventoryServiceTests
             _mapperMock.Object);
     }
 
-    [Fact]
+    [Test]
     public async Task IssueItemAsync_WhenItemNotFound_ReturnsFailure()
     {
         // Arrange
@@ -50,11 +52,11 @@ public class InventoryServiceTests
         var (success, message) = await _service.IssueItemAsync(dto, "user-wm-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Equal("Inventory item not found.", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Is.EqualTo("Inventory item not found."));
     }
 
-    [Fact]
+    [Test]
     public async Task IssueItemAsync_WhenInsufficientStock_ReturnsFailure()
     {
         // Arrange
@@ -68,11 +70,11 @@ public class InventoryServiceTests
         var (success, message) = await _service.IssueItemAsync(dto, "user-wm-1");
 
         // Assert
-        Assert.False(success);
-        Assert.Contains("Insufficient stock", message);
+        Assert.That(success, Is.False);
+        Assert.That(message, Does.Contain("Insufficient stock"));
     }
 
-    [Fact]
+    [Test]
     public async Task IssueItemAsync_WhenSufficientStock_DeductsAndSaves()
     {
         // Arrange
@@ -102,12 +104,12 @@ public class InventoryServiceTests
         var (success, message) = await _service.IssueItemAsync(dto, "user-wm-1");
 
         // Assert
-        Assert.True(success);
-        Assert.Equal("Item issued successfully.", message);
-        Assert.Equal(7, item.QuantityInStock); // 10 - 3
+        Assert.That(success, Is.True);
+        Assert.That(message, Is.EqualTo("Item issued successfully."));
+        Assert.That(item.QuantityInStock, Is.EqualTo(7)); // 10 - 3
     }
 
-    [Fact]
+    [Test]
     public async Task IssueItemAsync_WhenLowStockAfterIssue_CreatesLowStockNotification()
     {
         // Arrange
@@ -140,7 +142,7 @@ public class InventoryServiceTests
         var (success, _) = await _service.IssueItemAsync(dto, "user-wm-1");
 
         // Assert
-        Assert.True(success);
+        Assert.That(success, Is.True);
         _notificationRepoMock.Verify(
             r => r.AddAsync(It.Is<Notification>(n => n.Type == "LowStockAlert")),
             Times.Once);

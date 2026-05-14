@@ -1,4 +1,4 @@
-﻿// ============================================================
+// ============================================================
 //  FILE 5 — GoodsReceiptController
 //  Method tested: Create()
 // ============================================================
@@ -9,19 +9,21 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
+using NUnit.Framework;
 using SupplySync.API.Controllers;
 using SupplySync.API.DTOs.GoodsReceipt;
 using SupplySync.API.Interfaces;
-using Xunit;
 
 namespace SupplySync.Tests.Controllers;
 
+[TestFixture]
 public class GoodsReceiptControllerTests
 {
-    private readonly Mock<IGoodsReceiptService> _serviceMock;
-    private readonly GoodsReceiptController _controller;
+    private Mock<IGoodsReceiptService> _serviceMock;
+    private GoodsReceiptController _controller;
 
-    public GoodsReceiptControllerTests()
+    [SetUp]
+    public void SetUp()
     {
         _serviceMock = new Mock<IGoodsReceiptService>();
         _controller = new GoodsReceiptController(_serviceMock.Object);
@@ -35,7 +37,7 @@ public class GoodsReceiptControllerTests
         };
     }
 
-    [Fact]
+    [Test]
     public async Task Create_WhenPODelivered_ReturnsOk()
     {
         // Arrange
@@ -71,11 +73,12 @@ public class GoodsReceiptControllerTests
         var result = await _controller.Create(dto);
 
         // Assert
-        var ok = Assert.IsType<OkObjectResult>(result);
-        Assert.NotNull(ok.Value);
+        Assert.That(result, Is.InstanceOf<OkObjectResult>());
+        var ok = (OkObjectResult)result;
+        Assert.That(ok.Value, Is.Not.Null);
     }
 
-    [Fact]
+    [Test]
     public async Task Create_WhenPONotDelivered_ReturnsBadRequest()
     {
         // Arrange
@@ -91,10 +94,10 @@ public class GoodsReceiptControllerTests
         var result = await _controller.Create(dto);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 
-    [Fact]
+    [Test]
     public async Task Create_WhenDuplicateGR_ReturnsBadRequest()
     {
         // Arrange
@@ -110,6 +113,6 @@ public class GoodsReceiptControllerTests
         var result = await _controller.Create(dto);
 
         // Assert
-        Assert.IsType<BadRequestObjectResult>(result);
+        Assert.That(result, Is.InstanceOf<BadRequestObjectResult>());
     }
 }
